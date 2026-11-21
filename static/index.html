@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Vector Studio</title>
+<style>
+:root{--g:#00ff88;--g2:#00b35f;--g3:#063d22;--bg:#000;--panel:#030a06;--txt:#c8ffe0;--dim:#5f9b7a;--red:#ff4d6a;--amber:#ffc04d;
+--mono:ui-monospace,"JetBrains Mono","Fira Code",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 var(--mono)}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+canvas#rain{position:fixed;inset:0;z-index:0;opacity:.12;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:12px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--g3);padding:6px 0 10px}
+.logo{color:var(--g);font-weight:700;letter-spacing:2px;text-shadow:0 0 8px #00ff8866}
+.pill{border:1px solid var(--g3);border-radius:999px;padding:2px 10px;color:var(--dim);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--g);box-shadow:0 0 8px var(--g)}
+nav{display:flex;gap:4px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
+nav button{flex:0 0 auto}
+button,.btn{background:#001a0d;color:var(--g);border:1px solid var(--g2);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer;touch-action:manipulation}
+button:hover{background:#00331a}button:active{transform:translateY(1px)}
+button.on,nav button.active{background:var(--g);color:#001a0d;font-weight:700}
+button.warn{border-color:var(--red);color:var(--red)}
+input,select,textarea{width:100%;background:#000;color:var(--txt);border:1px solid var(--g3);border-radius:6px;padding:8px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g)}
+input[type=range]{padding:0;accent-color:var(--g)}
+label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
+.panel{background:var(--panel);border:1px solid var(--g3);border-radius:10px;padding:12px;margin-bottom:12px}
+.panel h3{margin:0 0 8px;color:var(--g);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:860px){.grid.two{grid-template-columns:1.4fr 1fr}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.hint{color:var(--dim);font-size:12px}
+.tab{display:none}.tab.active{display:block}
+#cam{width:100%;aspect-ratio:16/9;background:#010;border:1px solid var(--g3);border-radius:8px;object-fit:cover;display:block}
+.camwrap{position:relative}.camwrap .badge{position:absolute;top:8px;right:8px;background:#000a;border:1px solid var(--g3);border-radius:4px;padding:2px 6px;font-size:11px}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;justify-content:center;user-select:none;-webkit-user-select:none}
+.pad button{font-size:22px;padding:0}
+.pad .blank{visibility:hidden}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid #000;outline:1px solid var(--g3);cursor:pointer}
+#hue{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red);height:10px;border-radius:6px;-webkit-appearance:none;appearance:none}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.style{border:1px solid var(--g3);border-radius:8px;padding:6px;cursor:pointer;text-align:center;background:#000}
+.style.sel{border-color:var(--g);box-shadow:0 0 10px #00ff8844}
+.style img{width:100%;image-rendering:pixelated;border-radius:4px;display:block}
+#termout{height:46vh;min-height:260px;overflow:auto;background:#000;border:1px solid var(--g3);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:13px}
+#termout .in{color:var(--g)}#termout .err{color:var(--red)}#termout .sys{color:var(--dim)}
+#termin{min-height:70px;resize:vertical}
+.list{max-height:50vh;overflow:auto}
+.item{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed var(--g3);padding:6px 0}
+.item .k{color:var(--dim);font-size:11px;min-width:42px}.item .c{flex:1}
+.item button{padding:2px 8px}
+.chat{height:260px;overflow:auto;border:1px solid var(--g3);border-radius:8px;padding:8px;background:#000}
+.msg{margin:4px 0}.msg.u{color:var(--txt)}.msg.a{color:var(--g)}.msg.e{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#001a0d;border:1px solid var(--g);color:var(--g);padding:8px 14px;border-radius:8px;z-index:9;display:none;max-width:90vw}
+#toast.err{border-color:var(--red);color:var(--red)}
+#gate{position:fixed;inset:0;background:#000e;z-index:8;display:flex;align-items:center;justify-content:center}
+#gate .panel{width:min(420px,92vw)}
+code{color:var(--g)}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+
+<div id="gate" style="display:none">
+  <div class="panel">
+    <h3>// ACCESS TOKEN</h3>
+    <p class="hint">Paste the token printed in the server terminal (also saved in <code>data/token.txt</code>).</p>
+    <input id="tokin" placeholder="token" autocomplete="off">
+    <div class="row" style="margin-top:10px"><button onclick="saveToken()">Unlock</button></div>
+  </div>
+</div>
+
+<div class="wrap">
+<header>
+  <span class="logo">VECTOR//STUDIO</span>
+  <span class="pill"><span id="dot" class="dot"></span><span id="sname">offline</span></span>
+  <span class="pill" id="sbatt">battery --</span>
+  <span class="pill" id="sbrain">brain --</span>
+  <span class="pill" id="smem">memory --</span>
+</header>
+
+<nav id="nav">
+  <button data-tab="pair" class="active">Pair</button>
+  <button data-tab="live">Live</button>
+  <button data-tab="eyes">Eyes</button>
+  <button data-tab="term">Terminal</button>
+  <button data-tab="brain">AI Models</button>
+  <button data-tab="mem">Memory</button>
+  <button data-tab="res">Resources</button>
+  <button data-tab="log">Log</button>
+</nav>
+
+<!-- PAIR -->
+<section class="tab active" id="tab-pair">
+  <div class="grid two">
+    <div class="panel">
+      <h3>Connect to Vector</h3>
+      <div id="paired" class="list"></div>
+      <label>Serial (leave blank to use your default robot)</label>
+      <input id="serial" placeholder="e.g. 00e20100">
+      <div class="row" style="margin-top:10px">
+        <button onclick="connectBot()">Connect</button>
+        <button class="warn" onclick="call('/api/disconnect',{}).then(refresh)">Disconnect</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>First-time pairing</h3>
+      <ol class="hint" style="padding-left:18px;margin:0">
+        <li>Set Vector up in <b>Wire-Pod &rarr; Bot Setup</b> (Bluetooth pairing happens there).</li>
+        <li>On this server run <code>python3 -m anki_vector.configure</code> once. It saves your robot to <code>~/.anki_vector</code>.</li>
+        <li>Tap <b>Refresh</b>. Your robot appears on the left, ready to connect.</li>
+      </ol>
+      <div class="row" style="margin-top:10px"><button onclick="loadPaired()">Refresh</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE -->
+<section class="tab" id="tab-live">
+  <div class="grid two">
+    <div>
+      <div class="camwrap"><img id="cam" alt="Vector camera"><span class="badge" id="fpsb">LIVE</span></div>
+      <div class="row" style="margin-top:8px">
+        <button onclick="startCam()">Start camera</button>
+        <button onclick="stopCam()">Stop</button>
+        <a class="btn" id="snap" target="_blank" style="text-align:center;text-decoration:none">Snapshot</a>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Drive <span class="hint">(WASD / arrows)</span></h3>
+      <div class="pad">
+        <span class="blank"></span><button data-d="f">&#9650;</button><span class="blank"></span>
+        <button data-d="l">&#9664;</button><button onclick="drive(0,0);call('/api/stop',{})">&#9632;</button><button data-d="r">&#9654;</button>
+        <span class="blank"></span><button data-d="b">&#9660;</button><span class="blank"></span>
+      </div>
+      <label>Speed <span id="spv">100</span> mm/s</label>
+      <input type="range" id="speed" min="20" max="220" value="100" oninput="spv.textContent=this.value">
+      <label>Head angle</label>
+      <input type="range" id="head" min="-22" max="45" value="10" onchange="call('/api/head',{deg:+this.value})">
+      <label>Lift</label>
+      <input type="range" id="lift" min="0" max="1" step="0.05" value="0" onchange="call('/api/lift',{height:+this.value})">
+      <label>Say something</label>
+      <div class="row"><input id="saytxt" placeholder="Hello Lotus!" onkeydown="if(event.key==='Enter')sayIt()"><button style="flex:0" onclick="sayIt()">Say</button></div>
+      <label>Hold control <span class="hint">(pauses his own personality so he only obeys you)</span></label>
+      <button id="holdbtn" onclick="toggleHold()">Hold: off</button>
+      <label>Animations</label>
+      <div id="anims" class="row"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EYES -->
+<section class="tab" id="tab-eyes">
+  <div class="grid two">
+    <div class="panel">
+      <h3>Eye style</h3>
+      <div id="styles" class="styles"></div>
+      <div class="row" style="margin-top:10px">
+        <button onclick="applyStyle()">Show &amp; hold on Vector</button>
+        <button class="warn" onclick="call('/api/eyes',{mode:'reset'}).then(()=>toast('Back to his normal eyes'))">Reset eyes</button>
+      </div>
+      <label>Or upload your own face image</label>
+      <input type="file" id="faceup" accept="image/*" onchange="uploadFace(this)">
+      <p class="hint">Custom styles take behavior control while shown. Reset to give Vector his personality back.</p>
+    </div>
+    <div class="panel">
+      <h3>Eye color</h3>
+      <div class="swatches" id="sw"></div>
+      <label>Hue</label><input type="range" id="hue" min="0" max="1" step="0.01" value="0.45" oninput="previewAll()">
+      <label>Saturation</label><input type="range" id="sat" min="0" max="1" step="0.01" value="1" oninput="previewAll()">
+      <div class="row" style="margin-top:10px"><button onclick="applyColor()">Set eye color</button></div>
+      <p class="hint">Changes the color of his built-in animated eyes. This may reset when he reboots.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<section class="tab" id="tab-term">
+  <div class="grid two">
+    <div class="panel">
+      <h3>Python terminal <span class="hint">// robot, vs, say(), memory, brain, eyes</span></h3>
+      <div id="termout"><span class="sys">Vector Studio terminal. Code runs on your server with the SDK loaded.
+Try:  say("hi")   |   vs.status()   |   robot.behavior.drive_off_charger()
+Ctrl+Enter runs. Up/Down in an empty box recalls history.
+</span></div>
+      <textarea id="termin" placeholder='say("I am alive")' spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button onclick="runCode()">Run &#9166;</button>
+        <button onclick="termout.innerHTML=''">Clear</button>
+        <button class="warn" onclick="call('/api/terminal/reset',{}).then(()=>tline('session reset','sys'))">Reset vars</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>My scripts</h3>
+      <label>Name</label><input id="scname" placeholder="patrol">
+      <div class="row" style="margin-top:8px">
+        <button onclick="saveScript()">Save box as script</button>
+      </div>
+      <div id="scripts" class="list" style="margin-top:8px"></div>
+      <h3 style="margin-top:14px">Snippets</h3>
+      <div id="snips"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI MODELS -->
+<section class="tab" id="tab-brain">
+  <div class="grid two">
+    <div class="panel">
+      <h3>AI model + API key</h3>
+      <label>Provider</label><select id="prov" onchange="provChanged()"></select>
+      <label>Model</label><input id="model">
+      <label>Base URL</label><input id="baseurl">
+      <label>API key <span class="hint" id="keystate"></span></label>
+      <input id="apikey" type="password" placeholder="paste key (stays on your server)" autocomplete="off">
+      <label>Personality</label><textarea id="persona" rows="5"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button onclick="saveAI()">Save</button>
+        <button onclick="testAI()">Test connection</button>
+        <button class="warn" onclick="clearKey()">Remove key</button>
+      </div>
+      <p class="hint">Hook up Wire-Pod: Server Settings &rarr; Knowledge Graph &rarr; Custom.<br>
+        Endpoint <code id="oaiurl"></code> &middot; API key = your access token. Vector's voice answers then use this model and his memory.</p>
+    </div>
+    <div class="panel">
+      <h3>Talk to Vector's brain</h3>
+      <div class="chat" id="chat"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="chatin" placeholder="Ask anything... or 'remember that I like pizza'" onkeydown="if(event.key==='Enter')sendChat()">
+        <button style="flex:0" onclick="sendChat()">Send</button>
+      </div>
+      <label><input type="checkbox" id="speak" style="width:auto"> Vector says the answer out loud</label>
+    </div>
+  </div>
+</section>
+
+<!-- MEMORY -->
+<section class="tab" id="tab-mem">
+  <div class="grid two">
+    <div class="panel">
+      <h3>Memories <span class="hint" id="membk"></span></h3>
+      <div class="row"><input id="memq" placeholder="search memories" onkeydown="if(event.key==='Enter')loadMem()"><button style="flex:0" onclick="loadMem()">Search</button></div>
+      <div id="memlist" class="list" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <h3>Add a memory</h3>
+      <textarea id="memnew" rows="3" placeholder="My human's name is Lotus and he builds matrix apps."></textarea>
+      <div class="row" style="margin-top:8px"><button onclick="addMem()">Save memory</button></div>
+      <h3 style="margin-top:16px">Cloud memory (Supabase)</h3>
+      <label>Backend</label>
+      <select id="mback"><option value="local">Local (SQLite on this server)</option><option value="supabase">Cloud (Supabase)</option></select>
+      <label>Supabase URL</label><input id="surl" placeholder="https://xxxx.supabase.co">
+      <label>Supabase key</label><input id="skey" type="password" placeholder="service or anon key" autocomplete="off">
+      <div class="row" style="margin-top:8px"><button onclick="saveMemCfg()">Save memory settings</button></div>
+      <p class="hint">Run <code>supabase/schema.sql</code> in your Supabase SQL editor first. Then Vector, this app and GHOST all share one memory.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section class="tab" id="tab-res">
+  <div class="panel">
+    <h3>Vector open-source universe</h3>
+    <p class="hint">Every major open-source Vector project I found on GitHub, sorted by what it does. Tap one to open it.</p>
+    <input id="resq" placeholder="filter: sdk, firmware, python, voice..." oninput="renderRes()">
+    <div id="reslist" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- LOG -->
+<section class="tab" id="tab-log">
+  <div class="panel"><h3>Robot log</h3><pre id="logbox" class="list" style="margin:0;white-space:pre-wrap"></pre>
+  <button onclick="loadLog()">Refresh</button></div>
+</section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let TOKEN=localStorage.getItem('vs_token')||new URLSearchParams(location.search).get('token')||'';
+let SETTINGS=null, chatHist=[], termHist=[], termIdx=0, curStyle='classic', held=false;
+
+// ---------- matrix rain ----------
+(()=>{const c=$('rain'),x=c.getContext('2d');let cols,drops;
+function size(){c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/14);drops=Array(cols).fill(0).map(()=>Math.random()*-50)}
+size();addEventListener('resize',size);
+setInterval(()=>{x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00ff88';x.font='13px monospace';
+drops.forEach((d,i)=>{x.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*14,d*14);drops[i]=d*14>c.height&&Math.random()>.975?0:d+1})},60)})();
+
+// ---------- api ----------
+function toast(m,err){const t=$('toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)}
+async function call(path,data,method){
+  const opt={method:method||(data===undefined?'GET':'POST'),headers:{Authorization:'Bearer '+TOKEN}};
+  if(data!==undefined&&!(data instanceof Blob)){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(data)}
+  if(data instanceof Blob)opt.body=data;
+  const r=await fetch(path,opt);
+  if(r.status===401){$('gate').style.display='flex';throw new Error('unauthorized')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){toast(j.error||('Error '+r.status),true);throw new Error(j.error)}
+  return j;
+}
+function saveToken(){TOKEN=$('tokin').value.trim();localStorage.setItem('vs_token',TOKEN);$('gate').style.display='none';boot()}
+
+// ---------- tabs ----------
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));
+  ({mem:loadMem,log:loadLog,term:loadScripts,pair:loadPaired,res:loadRes})[b.dataset.tab]?.()};
+
+// ---------- status ----------
+async function refresh(){
+  try{const s=await call('/api/status');
+    $('dot').className='dot'+(s.connected?' on':'');
+    $('sname').textContent=s.connected?(s.name+(s.mock?' (mock)':'')):'offline';
+    $('sbatt').textContent='battery '+(s.battery?['low','ok','full'][Math.min(2,s.battery.level-1)]||s.battery.level:'--')+(s.battery&&s.battery.charging?' ⚡':'');
+    $('sbrain').textContent='brain '+s.provider+' · '+s.model;
+    $('smem').textContent='memory '+s.memory_backend;
+    held=s.control_held;$('holdbtn').textContent='Hold: '+(held?'on':'off');$('holdbtn').classList.toggle('on',held);
+  }catch(e){}
+}
+
+// ---------- pair ----------
+async function loadPaired(){const r=await call('/api/robots');const box=$('paired');
+  box.innerHTML=r.mock?'<p class="hint">Mock mode: any serial works.</p>':'';
+  if(!r.paired.length&&!r.mock)box.innerHTML='<p class="hint">No paired robots found yet. Follow the steps on the right.</p>';
+  r.paired.forEach(p=>{const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<span class="c"><b>${esc(p.name||'Vector')}</b><br><span class="hint">${esc(p.serial)} · ${esc(p.ip||'')}</span></span>`;
+    const b=document.createElement('button');b.textContent='Connect';b.onclick=()=>{$('serial').value=p.serial;connectBot()};d.append(b);box.append(d)})}
+async function connectBot(){toast('Connecting...');await call('/api/connect',{serial:$('serial').value.trim()||null});toast('Connected');refresh();startCam()}
+
+// ---------- live ----------
+function startCam(){$('cam').src='/api/stream?fps=8&token='+encodeURIComponent(TOKEN)+'&t='+Date.now();$('snap').href='/api/snapshot?token='+encodeURIComponent(TOKEN)}
+function stopCam(){$('cam').src=''}
+let driving=null;
+function drive(l,r){call('/api/drive',{left:l,right:r}).catch(()=>{})}
+function dirToWheels(d){const s=+$('speed').value;return {f:[s,s],b:[-s,-s],l:[-s*.6,s*.6],r:[s*.6,-s*.6]}[d]}
+document.querySelectorAll('.pad [data-d]').forEach(b=>{
+  const go=e=>{e.preventDefault();const w=dirToWheels(b.dataset.d);drive(...w);clearInterval(driving);driving=setInterval(()=>drive(...w),1200)};
+  const end=e=>{e.preventDefault();clearInterval(driving);drive(0,0)};
+  b.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,end))});
+const keymap={w:'f',ArrowUp:'f',s:'b',ArrowDown:'b',a:'l',ArrowLeft:'l',d:'r',ArrowRight:'r'};let keysDown=new Set();
+addEventListener('keydown',e=>{if(!$('tab-live').classList.contains('active')||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const d=keymap[e.key];if(d&&!keysDown.has(d)){keysDown.add(d);e.preventDefault();drive(...dirToWheels(d))}});
+addEventListener('keyup',e=>{const d=keymap[e.key];if(d){keysDown.delete(d);if(!keysDown.size)drive(0,0)}});
+async function sayIt(){const t=$('saytxt').value.trim();if(!t)return;await call('/api/say',{text:t});$('saytxt').value=''}
+async function toggleHold(){await call('/api/control',{hold:!held});refresh()}
+async function loadAnims(){const r=await call('/api/animations');$('anims').innerHTML='';
+  r.animations.forEach(a=>{const b=document.createElement('button');b.textContent=a.replace(/([A-Z])/g,' $1').trim().slice(0,18);b.title=a;b.onclick=()=>call('/api/animate',{name:a});$('anims').append(b)})}
+
+// ---------- eyes ----------
+const SW=[[.45,1,'Vector green'],[.33,1,'Matrix'],[.55,1,'Cyan'],[.0,1,'Red'],[.08,1,'Orange'],[.15,1,'Yellow'],[.66,1,'Blue'],[.83,.76,'Purple'],[.92,.8,'Pink'],[0,0,'White']];
+function hsl(h,s){return `hsl(${h*360},${s*100}%,${100-s*50}%)`}
+function buildEyes(styles){
+  $('sw').innerHTML='';SW.forEach(([h,s,n])=>{const d=document.createElement('div');d.className='sw';d.title=n;d.style.background=hsl(h,s);d.onclick=()=>{$('hue').value=h;$('sat').value=s;previewAll()};$('sw').append(d)});
+  $('styles').innerHTML='';styles.forEach(st=>{const d=document.createElement('div');d.className='style'+(st===curStyle?' sel':'');d.dataset.st=st;
+    d.innerHTML=`<img alt="${st}"><div class="hint">${st}</div>`;d.onclick=()=>{curStyle=st;document.querySelectorAll('.style').forEach(x=>x.classList.toggle('sel',x===d))};$('styles').append(d)});
+  previewAll()}
+let pvT;function previewAll(){clearTimeout(pvT);pvT=setTimeout(()=>document.querySelectorAll('.style').forEach(d=>{
+  d.querySelector('img').src=`/api/eyes/preview?style=${d.dataset.st}&hue=${$('hue').value}&sat=${$('sat').value}&token=${encodeURIComponent(TOKEN)}`}),120)}
+async function applyColor(){await call('/api/eyes',{mode:'color',hue:+$('hue').value,sat:+$('sat').value});toast('Eye color set')}
+async function applyStyle(){await call('/api/eyes',{mode:'style',style:curStyle,hue:+$('hue').value,sat:+$('sat').value,hold:true});toast(curStyle+' eyes on');refresh()}
+async function uploadFace(inp){const f=inp.files[0];if(!f)return;await call('/api/eyes/upload',f);toast('Custom face showing');inp.value=''}
+
+// ---------- terminal ----------
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function tline(t,cls){const o=$('termout');o.insertAdjacentHTML('beforeend',`<span class="${cls||''}">${esc(t)}</span>\n`);o.scrollTop=o.scrollHeight}
+async function runCode(code){code=code??$('termin').value;if(!code.trim())return;
+  tline('>>> '+code.replace(/\n/g,'\n... '),'in');termHist.push(code);termIdx=termHist.length;$('termin').value='';
+  try{const r=await call('/api/terminal',{code});if(r.output)tline(r.output.replace(/\n$/,''));if(r.error)tline(r.error.replace(/\n$/,''),'err')}catch(e){tline(String(e.message||e),'err')}}
+$('termin').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCode()}
+  if(!$('termin').value||termIdx<termHist.length){if(e.key==='ArrowUp'&&termIdx>0){e.preventDefault();$('termin').value=termHist[--termIdx]}
+    if(e.key==='ArrowDown'&&termIdx<termHist.length){e.preventDefault();$('termin').value=termHist[++termIdx]||''}}});
+async function loadScripts(){const r=await call('/api/scripts');$('scripts').innerHTML=r.scripts.length?'':'<p class="hint">No scripts yet.</p>';
+  r.scripts.forEach(n=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<span class="c">${esc(n)}.py</span>`;
+    [['Load',async()=>{const s=await call('/api/scripts?name='+encodeURIComponent(n));$('termin').value=s.code;$('scname').value=n}],
+     ['Run',async()=>{const s=await call('/api/scripts?name='+encodeURIComponent(n));runCode(s.code)}],
+     ['✕',async()=>{if(confirmDel(n)){await call('/api/scripts',{name:n},'DELETE');loadScripts()}}]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;d.append(b)});
+    $('scripts').append(d)})}
+function confirmDel(n){return window.confirm?confirm('Delete '+n+'?'):true}
+async function saveScript(){const n=$('scname').value.trim();if(!n)return toast('Name it first',true);await call('/api/scripts',{name:n,code:$('termin').value});toast('Saved '+n+'.py');loadScripts()}
+const SNIPS={
+ 'Status':'vs.status()',
+ 'Drive off charger':'robot.behavior.drive_off_charger()',
+ 'Square patrol':'for i in range(4):\n    robot.behavior.drive_straight(distance_mm(150), speed_mmps(80))\n    robot.behavior.turn_in_place(degrees(90))',
+ 'Spin + talk':'robot.behavior.turn_in_place(degrees(360))\nsay("Wheee")',
+ 'Remember a fact':'memory.add("Lotus likes the matrix aesthetic")',
+ 'Ask the brain':'brain.chat([{"role":"user","content":"Tell me a robot joke"}])["reply"]',
+ 'Back to charger':'robot.behavior.drive_on_charger()'};
+function buildSnips(){Object.entries(SNIPS).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=k;b.style.margin='0 6px 6px 0';b.onclick=()=>{$('termin').value=v;$('termin').focus()};$('snips').append(b)})}
+
+// ---------- AI ----------
+function fillAI(s){SETTINGS=s;const p=$('prov');p.innerHTML='';Object.entries(s.providers).forEach(([k,v])=>p.insertAdjacentHTML('beforeend',`<option value="${k}">${esc(v.label)}</option>`));
+  p.value=s.provider;$('model').value=s.model;$('baseurl').value=s.base_url;$('persona').value=s.personality;keyState();
+  $('mback').value=s.memory_backend;$('surl').value=s.supabase_url;$('skey').value='';$('skey').placeholder=s.supabase_key||'service or anon key';
+  $('oaiurl').textContent=location.origin+'/v1'}
+function keyState(){const p=$('prov').value,k=SETTINGS.api_keys[p],need=SETTINGS.providers[p].needs_key;
+  $('keystate').textContent=k?'saved: '+k:(need?'needed':'optional');$('apikey').value=''}
+function provChanged(){const p=SETTINGS.providers[$('prov').value];$('model').value=p.model;$('baseurl').value=p.base_url;keyState()}
+async function saveAI(){const p=$('prov').value,patch={provider:p,model:$('model').value.trim(),base_url:$('baseurl').value.trim(),personality:$('persona').value};
+  if($('apikey').value.trim())patch.api_keys={[p]:$('apikey').value.trim()};fillAI(await call('/api/settings',patch));toast('AI settings saved');refresh()}
+async function clearKey(){const p=$('prov').value;fillAI(await call('/api/settings',{api_keys:{[p]:''}}));toast('Key removed')}
+async function testAI(){await saveAI();toast('Testing...');const r=await call('/api/ai/test',{});toast('Model says: '+r.reply)}
+function cmsg(t,c){$('chat').insertAdjacentHTML('beforeend',`<div class="msg ${c}">${c==='u'?'you':c==='a'?'vector':'error'}&gt; ${esc(t)}</div>`);$('chat').scrollTop=1e9}
+async function sendChat(){const m=$('chatin').value.trim();if(!m)return;$('chatin').value='';cmsg(m,'u');
+  try{const r=await call('/api/chat',{message:m,history:chatHist.slice(-10),speak:$('speak').checked});
+    chatHist.push({role:'user',content:m},{role:'assistant',content:r.reply});cmsg(r.reply,'a');if(r.saved||r.deleted)loadMem()}
+  catch(e){cmsg(e.message,'e')}}
+
+// ---------- memory ----------
+async function loadMem(){const q=$('memq').value.trim();const r=await call('/api/memory'+(q?'?q='+encodeURIComponent(q):''));
+  $('membk').textContent='// '+r.backend;$('memlist').innerHTML=r.items.length?'':'<p class="hint">Nothing remembered yet.</p>';
+  r.items.forEach(m=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<span class="k">${esc(m.kind)}</span><span class="c">${esc(m.content)}</span>`;
+    const b=document.createElement('button');b.textContent='✕';b.onclick=async()=>{await call('/api/memory',{id:m.id},'DELETE');loadMem()};d.append(b);$('memlist').append(d)})}
+async function addMem(){const c=$('memnew').value.trim();if(!c)return;await call('/api/memory',{content:c});$('memnew').value='';toast('Remembered');loadMem()}
+async function saveMemCfg(){const patch={memory_backend:$('mback').value,supabase_url:$('surl').value.trim()};if($('skey').value.trim())patch.supabase_key=$('skey').value.trim();
+  fillAI(await call('/api/settings',patch));toast('Memory settings saved');refresh();loadMem()}
+
+let RES=[];
+async function loadRes(){if(!RES.length)RES=await (await fetch('/resources.json')).json();renderRes()}
+function renderRes(){const q=$('resq').value.toLowerCase(),box=$('reslist');box.innerHTML='';let cat='';
+  RES.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)).forEach(r=>{
+    if(r.cat!==cat){cat=r.cat;box.insertAdjacentHTML('beforeend',`<h3 style="margin:14px 0 4px">${esc(cat)}</h3>`)}
+    box.insertAdjacentHTML('beforeend',`<div class="item"><span class="k">${esc(r.status)}</span><span class="c"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--g)">${esc(r.name)}</a> <span class="hint">· ${esc(r.lang)} · ${esc(r.license)}</span><br>${esc(r.use)}</span></div>`)})}
+async function loadLog(){const r=await call('/api/log');$('logbox').textContent=r.log.join('\n')||'(empty)'}
+
+// ---------- boot ----------
+async function boot(){
+  if(!TOKEN){$('gate').style.display='flex';return}
+  try{fillAI(await call('/api/settings'));const st=await call('/api/eyes/styles');buildEyes(st.styles);
+    $('hue').value=SETTINGS.eye_hue;$('sat').value=SETTINGS.eye_saturation;previewAll();
+    loadAnims();loadPaired();refresh();setInterval(refresh,5000)}catch(e){}
+}
+buildSnips();boot();
+</script>
+</body>
+</html>
