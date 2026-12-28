@@ -3,6 +3,8 @@
 Open-source control center for the Anki / Digital Dream Labs **Vector** robot.
 It runs next to [wire-pod](https://github.com/kercre123/wire-pod) on a Pi, laptop or PC, and you open it from your phone's browser.
 
+![The Live tab, with the camera view, drive pad and sliders](pictures/live.png)
+
 | Tab | What you get |
 | --- | --- |
 | **Pair** | Find your paired robots and connect with one tap |
@@ -14,6 +16,12 @@ It runs next to [wire-pod](https://github.com/kercre123/wire-pod) on a Pi, lapto
 | **Resources** | The open-source Vector projects on GitHub, sorted and searchable |
 
 It also includes a **GHOST bridge** (`bridge/`), so your GHOST agent can use Vector as its body, and an **OpenAI-compatible endpoint**, so Wire-Pod's "Hey Vector, I have a question" answers with *your* model and *your* memory.
+
+| Eyes | Terminal | On your phone |
+| --- | --- | --- |
+| ![Eight eye styles and an eye color picker](pictures/eyes.png) | ![A Python terminal with saved scripts and snippets](pictures/terminal.png) | ![The Live tab on a phone](pictures/phone.png) |
+
+These pictures use the built-in fake robot (`--mock`), so the camera view is a test pattern.
 
 MIT licensed. Your keys stay on your server.
 
